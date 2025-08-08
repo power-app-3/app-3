@@ -570,15 +570,21 @@ const ReleaseSection = ({ projectId, datasetId }) => {
       
       // Prepare release data for API using the values from the release config form
       const releaseData = {
-        name: releaseConfig.name, // ✅ Fixed: backend expects "name" not "version_name"
-        dataset_ids: releaseConfig.selectedDatasets, // ✅ Fixed: send all selected datasets
-        transformations: transformations,
+        version_name: releaseConfig.name, // ✅ Fixed: backend expects "version_name" not "name"
+        dataset_ids: releaseConfig.selectedDatasets,
+        transformations: transformations.map(t => ({
+          type: t.type,
+          params: t.params || {} // Ensure transformations have the correct format with params object
+        })),
         multiplier: releaseConfig.multiplier,
-        target_split: { train: 70, val: 20, test: 10 }, // Default split
+        description: "", // Add missing required field
         preserve_annotations: releaseConfig.preserveAnnotations,
-        task_type: releaseConfig.taskType || 'object_detection', // Use the task type from the form
-        export_format: releaseConfig.exportFormat || 'yolo_detection', // Use the export format from the form
-        project_id: currentProject?.id || 'gevis' // ✅ Fixed: add required project_id
+        task_type: releaseConfig.taskType || 'object_detection',
+        export_format: releaseConfig.exportFormat || 'yolo_detection',
+        include_images: true, // Add missing required field
+        include_annotations: true, // Add missing required field
+        verified_only: false, // Add missing required field
+        project_id: projectId || 'gevis' // Keep project_id as backend seems to handle it
       };
 
       console.log('Creating release with config:', releaseData);
